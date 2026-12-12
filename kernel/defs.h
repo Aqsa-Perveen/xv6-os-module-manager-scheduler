@@ -9,7 +9,7 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
-
+struct kernel_module;
 // bio.c
 void            binit(void);
 struct buf*     bread(uint, uint);
@@ -77,6 +77,15 @@ int             pipewrite(struct pipe*, uint64, int);
 int             printk(char*, ...) __attribute__ ((format (printf, 1, 2)));
 void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
+
+// module.c
+void moduleinit(void);
+int module_register(struct kernel_module *);
+
+void module_init_all(void);
+int module_enable(char *);
+int module_disable(char *);
+void module_list(void);
 
 // proc.c
 int             cpuid(void);
@@ -184,3 +193,7 @@ void            virtio_disk_intr(void);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))
+// Module manager system calls
+uint64 sys_modlist(void);
+uint64 sys_modenable(void);
+uint64 sys_moddisable(void);
