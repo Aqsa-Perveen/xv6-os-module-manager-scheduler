@@ -134,6 +134,7 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 UPROGS=\
 	$U/_cat\
 	$U/_echo\
+    $U/_uptimemon\
 	$U/_forktest\
 	$U/_grep\
 	$U/_init\
