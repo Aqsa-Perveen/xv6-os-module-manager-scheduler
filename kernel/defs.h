@@ -85,7 +85,6 @@ int module_register(struct kernel_module *);
 void module_init_all(void);
 int module_enable(char *);
 int module_disable(char *);
-void module_test(void);
 void module_list(void);
 
 // proc.c
@@ -194,3 +193,7 @@ void            virtio_disk_intr(void);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))
+// Module manager system calls
+uint64 sys_modlist(void);
+uint64 sys_modenable(void);
+uint64 sys_moddisable(void);

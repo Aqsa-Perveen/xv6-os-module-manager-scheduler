@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -5,6 +6,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "module.h"
 #include "vm.h"
 
 uint64
@@ -109,4 +111,32 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+uint64
+sys_modlist(void)
+{
+  module_list();
+  return 0;
+}
+
+uint64
+sys_modenable(void)
+{
+  char name[MODULE_NAME_LEN];
+
+  if (argstr(0, name, sizeof(name)) < 0)
+    return -1;
+
+  return module_enable(name);
+}
+
+uint64
+sys_moddisable(void)
+{
+  char name[MODULE_NAME_LEN];
+
+  if (argstr(0, name, sizeof(name)) < 0)
+    return -1;
+
+  return module_disable(name);
 }

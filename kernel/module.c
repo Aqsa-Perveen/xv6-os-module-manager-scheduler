@@ -200,33 +200,32 @@ module_disable(char *name)
 
   return 0;
 }
-void
-module_test(void)
-{
-  printk("Module Test: starting\n");
 
-  if (module_enable("system-monitor") == 0)
-    printk("Module Test: enable successful\n");
-  else
-    printk("Module Test: enable failed\n");
 
-  if (module_disable("system-monitor") == 0)
-    printk("Module Test: disable successful\n");
-  else
-    printk("Module Test: disable failed\n");
-}
 void
 module_list(void)
 {
   int i;
+  int count;
+  struct kernel_module snapshot[MAX_MODULES];
   char *state;
 
   acquire(&module_lock);
 
+  count = module_count;
+
+  for (i = 0; i < count; i++) {
+    safestrcpy(snapshot[i].name,
+               modules[i].name, MODULE_NAME_LEN);
+    snapshot[i].state = modules[i].state;
+  }
+
+  release(&module_lock);
+
   printk("\nRegistered Kernel Modules:\n");
 
-  for (i = 0; i < module_count; i++) {
-    switch (modules[i].state) {
+  for (i = 0; i < count; i++) {
+    switch (snapshot[i].state) {
     case MODULE_REGISTERED:
       state = "REGISTERED";
       break;
@@ -245,8 +244,6 @@ module_list(void)
     }
 
     printk("Module: %s | State: %s\n",
-           modules[i].name, state);
+           snapshot[i].name, state);
   }
-
-  release(&module_lock);
 }
