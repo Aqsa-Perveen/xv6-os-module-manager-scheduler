@@ -25,7 +25,9 @@ extern char trampoline[]; // trampoline.S
 // memory model when using p->parent.
 // must be acquired before any p->lock.
 struct spinlock wait_lock;
-
+// Protects priority-based process selection across CPUs.
+struct spinlock sched_lock;
+int last_scheduled = -1;
 // Allocate a page for each process's kernel stack.
 // Map it high in memory, followed by an invalid
 // guard page.
@@ -51,6 +53,7 @@ procinit(void)
 
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+  initlock(&sched_lock, "sched_lock");
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
     p->state = UNUSED;
@@ -124,7 +127,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
-
+  p->priority = 5;
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
@@ -274,7 +277,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
-
+  np->priority = p->priority;
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
 
@@ -432,38 +435,57 @@ scheduler(void)
   struct cpu *c = mycpu();
 
   c->proc = 0;
+
   for (;;) {
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
     intr_on();
     intr_off();
 
-    int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&sched_lock);
+
+    int best_index = -1;
+    int best_priority = -1;
+
+    int start = (last_scheduled + 1) % NPROC;
+
+    // Find the highest-priority runnable process.
+    for (int i = 0; i < NPROC; i++) {
+      int index = (start + i) % NPROC;
+      p = &proc[index];
+
       acquire(&p->lock);
-      if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
 
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
+      if (p->state == RUNNABLE &&
+          p->priority > best_priority) {
+        best_priority = p->priority;
+        best_index = index;
       }
+
       release(&p->lock);
     }
-    if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
+
+    if (best_index != -1) {
+      p = &proc[best_index];
+
+      acquire(&p->lock);
+
+      if (p->state == RUNNABLE) {
+        p->state = RUNNING;
+        c->proc = p;
+        last_scheduled = best_index;
+
+        release(&sched_lock);
+
+        swtch(&c->context, &p->context);
+
+        mycpu()->intena = 0;
+        c->proc = 0;
+      } else {
+        release(&sched_lock);
+      }
+
+      release(&p->lock);
+    } else {
+      release(&sched_lock);
       asm volatile("wfi");
     }
   }

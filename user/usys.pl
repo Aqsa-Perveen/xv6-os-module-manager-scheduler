@@ -46,3 +46,4 @@ entry("sync");
 entry("modlist");
 entry("modenable");
 entry("moddisable");
+entry("setpriority");

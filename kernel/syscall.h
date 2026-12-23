@@ -24,3 +24,4 @@
 #define SYS_modlist    23
 #define SYS_modenable  24
 #define SYS_moddisable 25
+#define SYS_setpriority 26

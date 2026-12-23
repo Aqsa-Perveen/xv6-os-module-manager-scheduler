@@ -106,7 +106,7 @@ extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
-
+extern uint64 sys_setpriority(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -136,6 +136,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_modlist]   = sys_modlist,
   [SYS_modenable] = sys_modenable,
   [SYS_moddisable] = sys_moddisable,
+[SYS_setpriority] = sys_setpriority,
   // clang-format on
 };
 

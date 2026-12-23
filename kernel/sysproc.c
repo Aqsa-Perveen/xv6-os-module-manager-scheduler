@@ -140,3 +140,21 @@ sys_moddisable(void)
 
   return module_disable(name);
 }
+uint64
+sys_setpriority(void)
+{
+  int priority;
+
+  argint(0, &priority);
+
+  if (priority < 1 || priority > 10)
+    return -1;
+
+  struct proc *p = myproc();
+
+  acquire(&p->lock);
+  p->priority = priority;
+  release(&p->lock);
+
+  return 0;
+}

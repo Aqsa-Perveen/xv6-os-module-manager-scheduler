@@ -153,15 +153,16 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
-    $U/_modlist\
-    $U/_modenable\
-    $U/_moddisable\
-
+        $U/_modlist\
+        $U/_modenable\
+        $U/_moddisable\
+        $U/_prioritytest\
+        $U/_schedtest\
+        $U/_rrtest
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 
 -include kernel/*.d user/*.d
-
 clean: 
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \

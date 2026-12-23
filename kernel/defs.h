@@ -91,6 +91,7 @@ void module_list(void);
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
+uint64          sys_setpriority(void);
 int             growproc(int);
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);
