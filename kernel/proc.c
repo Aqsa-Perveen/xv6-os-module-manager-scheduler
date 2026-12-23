@@ -454,8 +454,7 @@ scheduler(void)
 
       acquire(&p->lock);
 
-      if (p->state == RUNNABLE &&
-          p->priority > best_priority) {
+      if (p->state == RUNNABLE && p->priority > best_priority) {
         best_priority = p->priority;
         best_index = index;
       }
