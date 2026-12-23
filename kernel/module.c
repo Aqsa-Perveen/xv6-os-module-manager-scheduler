@@ -52,9 +52,8 @@ module_register(struct kernel_module *module)
 {
   int i;
 
-  if (module == 0 || module->name[0] == '\0' ||
-      module->init == 0 || module->enable == 0 ||
-      module->disable == 0)
+  if (module == 0 || module->name[0] == '\0' || module->init == 0 ||
+      module->enable == 0 || module->disable == 0)
     return -1;
 
   for (i = 0; i < MODULE_NAME_LEN; i++) {
@@ -73,15 +72,13 @@ module_register(struct kernel_module *module)
   }
 
   for (i = 0; i < module_count; i++) {
-    if (strncmp(modules[i].name, module->name,
-                MODULE_NAME_LEN) == 0) {
+    if (strncmp(modules[i].name, module->name, MODULE_NAME_LEN) == 0) {
       release(&module_lock);
       return -1;
     }
   }
 
-  safestrcpy(modules[module_count].name,
-             module->name, MODULE_NAME_LEN);
+  safestrcpy(modules[module_count].name, module->name, MODULE_NAME_LEN);
 
   modules[module_count].state = MODULE_REGISTERED;
   modules[module_count].init = module->init;
@@ -131,8 +128,7 @@ module_enable(char *name)
   acquire(&module_lock);
 
   for (i = 0; i < module_count; i++) {
-    if (strncmp(modules[i].name, name,
-                MODULE_NAME_LEN) == 0)
+    if (strncmp(modules[i].name, name, MODULE_NAME_LEN) == 0)
       break;
   }
 
@@ -172,8 +168,7 @@ module_disable(char *name)
   acquire(&module_lock);
 
   for (i = 0; i < module_count; i++) {
-    if (strncmp(modules[i].name, name,
-                MODULE_NAME_LEN) == 0)
+    if (strncmp(modules[i].name, name, MODULE_NAME_LEN) == 0)
       break;
   }
 
@@ -201,7 +196,6 @@ module_disable(char *name)
   return 0;
 }
 
-
 void
 module_list(void)
 {
@@ -215,8 +209,7 @@ module_list(void)
   count = module_count;
 
   for (i = 0; i < count; i++) {
-    safestrcpy(snapshot[i].name,
-               modules[i].name, MODULE_NAME_LEN);
+    safestrcpy(snapshot[i].name, modules[i].name, MODULE_NAME_LEN);
     snapshot[i].state = modules[i].state;
   }
 
@@ -243,7 +236,6 @@ module_list(void)
       break;
     }
 
-    printk("Module: %s | State: %s\n",
-           snapshot[i].name, state);
+    printk("Module: %s | State: %s\n", snapshot[i].name, state);
   }
 }

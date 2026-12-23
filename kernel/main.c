@@ -16,10 +16,10 @@ main()
     printk("\n");
     printk("xv6 kernel is booting\n");
     printk("\n");
-    kinit();            // physical page allocator
-    kvminit();          // create kernel page table
-    kvminithart();      // turn on paging
-    procinit();         // process table
+    kinit();       // physical page allocator
+    kvminit();     // create kernel page table
+    kvminithart(); // turn on paging
+    procinit();    // process table
     moduleinit();
     module_init_all();
     trapinit();         // trap vectors

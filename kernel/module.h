@@ -2,7 +2,7 @@
 #define MODULE_H
 
 #define MODULE_NAME_LEN 32
-#define MAX_MODULES 10
+#define MAX_MODULES     10
 
 enum module_state {
   MODULE_REGISTERED,
